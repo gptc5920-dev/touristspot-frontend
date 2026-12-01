@@ -5,6 +5,7 @@ import DestinationImage from '../common/DestinationImage'
 import DialogSurface from '../common/DialogSurface'
 import { Clock3, MapPin, Navigation, X } from '../../fontawesome-icons'
 import { peso } from '../../lib/app'
+import { destinationMapUrl, straightLineDistance } from '../../lib/recommendationDisplay'
 
 function Detail({ label, children }) {
   return <div className="destination-detail-fact"><dt>{label}</dt><dd>{children || 'Not listed'}</dd></div>
@@ -31,7 +32,7 @@ function PhotoGallery({ destination }) {
 
 export default function DestinationDetailsDialog({ destination, onClose, onAdd }) {
   if (!destination) return null
-  const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((destination.coordinates?.length === 2 ? destination.coordinates.join(',') : [destination.name, destination.address || destination.area].filter(Boolean).join(', ')))}`
+  const mapUrl = destinationMapUrl(destination)
   const list = (values) => values?.length ? values.join(', ') : ''
   return <div className="destination-detail-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose() }}>
     <DialogSurface onClose={onClose} className="destination-detail-dialog" role="dialog" aria-modal="true" aria-labelledby="destination-detail-title">
@@ -61,10 +62,10 @@ export default function DestinationDetailsDialog({ destination, onClose, onAdd }
           <Detail label="Contact information">{destination.contact_information}</Detail>
           <Detail label="Safety reminders">{list(destination.safety_reminders)}</Detail>
           <Detail label="Tourism office verification">{destination.is_verified ? 'Verified' : 'Not verified'}</Detail>
-          {destination.estimated_travel_time && <Detail label="Estimated travel time">{destination.estimated_travel_time}</Detail>}
+          {destination.distance_km != null && <Detail label="Straight-line distance from your starting point">{straightLineDistance(destination.distance_km)}</Detail>}
         </dl></section>
         {destination.advisory && <div className="destination-detail-advisory"><strong>Tourism advisory</strong><p>{destination.advisory}</p></div>}
-        <div className="destination-detail-actions"><a href={mapUrl}><Navigation size={16} /> View on Map</a><button type="button" onClick={() => onAdd(destination)}><Clock3 size={16} /> Add to Itinerary</button></div>
+        <div className="destination-detail-actions"><a href={mapUrl} target="_blank" rel="noopener noreferrer"><Navigation size={16} /> Open map <span className="sr-only">(opens in a new tab)</span></a><button type="button" onClick={() => onAdd(destination)}><Clock3 size={16} /> Add to Itinerary</button></div>
       </div>
     </DialogSurface>
   </div>

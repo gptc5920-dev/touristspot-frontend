@@ -5,7 +5,7 @@ import {
   Printer, RefreshCw, Route, Save, Sparkles, Star, Trash2, Users, Utensils,
   WandSparkles,
 } from '../../fontawesome-icons'
-import { GOOGLE_MAP_URL, INTERESTS } from '../../config/travel'
+import { GOOGLE_MAP_EMBED_URL, GOOGLE_MAP_URL, INTERESTS } from '../../config/travel'
 import { formatEstimate, peso } from '../../lib/app'
 import { destinationUnavailableReason } from '../../lib/destinationAvailability'
 

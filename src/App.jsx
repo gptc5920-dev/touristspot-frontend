@@ -1,6 +1,6 @@
 import { ROUTES } from './config/travel'
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { BadgeCheck, Compass, LayoutDashboard, LogIn, LogOut, MapPin, Navigation, Route, Share2, Sparkles, UserPlus, UserRound } from './fontawesome-icons'
+import { Compass, LayoutDashboard, LogIn, LogOut, MapPin, Navigation, Route, Share2, Sparkles, UserPlus, UserRound } from './fontawesome-icons'
 import AdminAccessPage from './components/admin/AdminAccessPage'
 import { AdminLoginDialog, AuthDialog } from './components/auth/AuthDialogs'
 import { AppModal } from './components/common/Dialogs'
@@ -106,7 +106,6 @@ function App() {
           {auth.user.role === 'tourist' && <NavigationLink view={'profile'} current={isProfileRoute} navigateTo={navigateTo}><UserRound size={15} /> Profile</NavigationLink>}
         </nav>
         <div className="topbar-actions">
-          {!isHomeRoute && !isDiscoverRoute && <span className="verified"><BadgeCheck size={16} /> Verified tourism data</span>}
           {view === 'planner' && <button className="icon-text-button" type="button" onClick={planner.shareItinerary}><Share2 size={16} /> Share</button>}
           {auth.user.is_authenticated
             ? <><button className="account-name account-button" type="button" onClick={() => navigateTo(auth.user.role === 'admin' ? 'admin' : 'profile')}><UserRound size={15} /> {auth.user.display_name || auth.user.email || auth.user.username}</button><button className="icon-text-button" type="button" onClick={() => auth.logout()}><LogOut size={16} /> Sign out</button></>

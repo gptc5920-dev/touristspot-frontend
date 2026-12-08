@@ -3,9 +3,6 @@ import {
   ListChecks, RefreshCw, TriangleAlert,
 } from '../../fontawesome-icons'
 import { peso } from '../../lib/app'
-import { GOOGLE_MAP_URL, MUNICIPALITY_CENTER } from '../../config/travel'
-import SelectableMap from '../common/SelectableMap'
-import WeatherPanel from '../common/WeatherPanel'
 
 export default function AdminDashboardOverview({ dashboard, loading, onManage, onEdit }) {
   const stats = dashboard?.stats || {}
@@ -24,11 +21,6 @@ export default function AdminDashboardOverview({ dashboard, loading, onManage, o
       <article><span className="admin-stat-icon green"><ClipboardCheck size={18} /></span><div><span>Ready for travelers</span><strong>{stats.ready_destinations ?? 0}</strong><small>{readiness}% of all records</small></div></article>
       <article><span className="admin-stat-icon amber"><TriangleAlert size={18} /></span><div><span>Needs review</span><strong>{stats.pending_destinations ?? 0}</strong><small>{stats.advisory_destinations ?? 0} active advisories</small></div></article>
       <article><span className="admin-stat-icon blue"><FileClock size={18} /></span><div><span>Saved itineraries</span><strong>{stats.saved_itineraries ?? 0}</strong><small>Traveler planning activity</small></div></article>
-    </section>
-
-    <section className="admin-map-weather" aria-label="Municipality map and weather">
-      <article className="municipality-map-panel"><header className="municipality-map-heading"><div><span className="eyebrow">Municipality map</span><h2>Sergio Osmeña Sr.</h2></div><a href={GOOGLE_MAP_URL} target="_blank" rel="noreferrer">Open full map</a></header><SelectableMap latitude={MUNICIPALITY_CENTER.latitude} longitude={MUNICIPALITY_CENTER.longitude} /><p>Drag to explore Sergio Osmeña Sr., Zamboanga del Norte. Use the + and − controls to zoom.</p></article>
-      <WeatherPanel showMap />
     </section>
 
     <section className="admin-insight-grid">

@@ -103,7 +103,6 @@ function App() {
           <NavigationLink view={'discover'} current={isDiscoverRoute} navigateTo={navigateTo}>Discover</NavigationLink>
           {auth.user.role === 'admin' && <NavigationLink view={'admin'} current={isAdminRoute} navigateTo={navigateTo}><LayoutDashboard size={15} /> Dashboard</NavigationLink>}
           {auth.user.role === 'tourist' && <NavigationLink view={auth.user.preferences_completed ? 'recommendations' : 'preferences'} current={['preferences', 'recommendations'].includes(view)} navigateTo={navigateTo}><Sparkles size={15} /> Recommendations</NavigationLink>}
-          {auth.user.role === 'tourist' && <NavigationLink view={'profile'} current={isProfileRoute} navigateTo={navigateTo}><UserRound size={15} /> Profile</NavigationLink>}
         </nav>
         <div className="topbar-actions">
           {view === 'planner' && <button className="icon-text-button" type="button" onClick={planner.shareItinerary}><Share2 size={16} /> Share</button>}
@@ -119,7 +118,6 @@ function App() {
         <NavigationLink view={'discover'} current={isDiscoverRoute} navigateTo={navigateTo}><MapPin size={18} /><span>Discover</span></NavigationLink>
         {auth.user.role === 'admin' && <NavigationLink view={'admin'} current={isAdminRoute} navigateTo={navigateTo}><LayoutDashboard size={18} /><span>Dashboard</span></NavigationLink>}
         {auth.user.role === 'tourist' && <NavigationLink view={auth.user.preferences_completed ? 'recommendations' : 'preferences'} current={['preferences', 'recommendations'].includes(view)} navigateTo={navigateTo}><Sparkles size={18} /><span>Matches</span></NavigationLink>}
-        {auth.user.role === 'tourist' && <NavigationLink view={'profile'} current={isProfileRoute} navigateTo={navigateTo}><UserRound size={18} /><span>Profile</span></NavigationLink>}
       </nav>}
 
       <div className={showTouristSidebar ? 'tourist-content' : undefined}>

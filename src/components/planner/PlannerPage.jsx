@@ -129,7 +129,7 @@ export default function PlannerPage({
                   <button type="button" className="outline-button" onClick={onRegenerate} disabled={generating}><RefreshCw size={16} /> Regenerate</button>
                   <button type="button" className="outline-button" onClick={onSave} disabled={!itinerary}><Save size={16} /> Save</button>
                   <div className="action-menu">
-                    <button type="button" className="icon-button" title="Download itinerary" onClick={onDownload} disabled={!itinerary}><Download size={18} /></button>
+                    <button type="button" className="outline-button" onClick={onDownload} disabled={!itinerary}><Download size={18} /> Download PDF</button>
                     <button type="button" className="outline-button" onClick={() => window.print()} disabled={!itinerary}><Printer size={18} /> Print itinerary</button>
                   </div>
                 </div>
@@ -174,7 +174,6 @@ export default function PlannerPage({
                       <div className="cost-line"><span>Entrance fees</span><strong>{formatEstimate(itinerary.budget.entrance_fees)}</strong></div>
                       <div className="cost-line"><span>Transport</span><strong>{formatEstimate(itinerary.budget.transportation)}</strong></div>
                       <div className="cost-line"><span>Food and drinks</span><strong>{formatEstimate(itinerary.budget.food_and_drinks)}</strong></div>
-                      <div className="cost-line"><span>Emergency allowance</span><strong>{formatEstimate(itinerary.budget.emergency_allowance)}</strong></div>
                       <p>{itinerary.budget.notice}</p>
                     </div>
                   </aside>

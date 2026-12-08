@@ -233,15 +233,16 @@ export default function usePlanner({
     }
   }
 
-  function downloadItinerary() {
+  async function downloadItinerary() {
     if (!itinerary) return
-    const blob = new Blob([JSON.stringify({ preferences: form, itinerary }, null, 2)], { type: 'application/json' })
-    const link = document.createElement('a')
-    link.href = URL.createObjectURL(blob)
-    link.download = 'travel-osmena-itinerary.json'
-    link.click()
-    URL.revokeObjectURL(link.href)
-    onNotice('Itinerary download prepared.')
+    try {
+      const { createItineraryPdf } = await import('../lib/itineraryPdf')
+      const pdf = createItineraryPdf({ preferences: form, itinerary })
+      await pdf.save(`travel-osmena-itinerary-${itinerary.day?.date || form.travel_date}.pdf`, { returnPromise: true })
+      onNotice('Itinerary PDF downloaded.')
+    } catch (error) {
+      onError(requestErrorMessage(error, 'Could not download the itinerary PDF. Please try again.'))
+    }
   }
 
   async function shareItinerary() {

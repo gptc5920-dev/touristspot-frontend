@@ -46,6 +46,8 @@ export function suggestedDestinationActivities(categories, selectedActivities = 
 
 export const GOOGLE_MAP_URL = 'https://www.google.com/maps/place/Sergio+Osmena+Sr.,+Zamboanga+del+Norte/@8.2977209,123.3056737,12z/data=!3m1!4b1!4m6!3m5!1s0x325461ec27145fa3:0x2fc627c16640faa1!8m2!3d8.3000946!4d123.5059025!16zL20vMDZudG5w?entry=ttu&g_ep=EgoyMDI2MDgwMi4wIKXMDSoASAFQAw%3D%3D'
 export const GOOGLE_MAP_EMBED_URL = 'https://www.google.com/maps?q=8.3000946,123.5059025&z=12&output=embed'
+export const MUNICIPALITY_CENTER = { latitude: 8.3000946, longitude: 123.5059025 }
+export const WEATHER_MAP_URL = 'https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=%C2%B0C&metricWind=km%2Fh&zoom=10&overlay=rain&product=ecmwf&level=surface&lat=8.3000946&lon=123.5059025&message=true'
 
 export const INITIAL_PLANNER_FORM = {
   travel_date: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10),

@@ -26,7 +26,6 @@ export default function TouristSidebar({ user, settings, view, navigateTo, onSha
     { view: 'discover', label: 'Discover', Icon: MapPin },
     { view: 'planner', label: 'Planner', Icon: Route },
     { view: user.preferences_completed ? 'recommendations' : 'preferences', label: 'Recommendations', Icon: Sparkles, active: ['preferences', 'recommendations'].includes(view) },
-    { view: 'profile', label: 'My profile', Icon: UserRound },
   ]
 
   function content() {

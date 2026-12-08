@@ -1,5 +1,6 @@
 import { destinationCategories } from '../../lib/destinationCategories'
 import DestinationCategoryTags from '../common/DestinationCategoryTags'
+import WeatherPanel from '../common/WeatherPanel'
 import DestinationDetailsDialog from '../recommendations/DestinationDetailsDialog'
 import { useEffect, useMemo, useState } from 'react'
 import {
@@ -101,6 +102,8 @@ export default function ClientHomePage({ destinations, loading, error, onRetry, 
       <div><Route size={20} /><span><strong>Practical day routes</strong><small>Times, travel, and entrance fees together</small></span></div>
       <div><Star size={20} /><span><strong>Traveler-powered</strong><small>Community ratings and useful comments</small></span></div>
     </section>
+
+    <div className="home-weather"><WeatherPanel showMap /></div>
 
     <section id="featured-destinations" className="home-section home-destinations">
       <header className="home-section-heading"><div><span className="home-kicker"><MapPinned size={15} /> Discover locally</span><h2>Places worth adding to your day</h2><p>Explore active, verified destinations before adding them to your personalized itinerary.</p></div><button type="button" className="home-text-action" onClick={onDiscover}><span>View all destinations</span><ArrowRight size={16} /></button></header>

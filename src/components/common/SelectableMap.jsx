@@ -1,91 +1,63 @@
 import { useEffect, useRef, useState } from 'react'
+import L from 'leaflet'
+import 'leaflet/dist/leaflet.css'
+import { MUNICIPALITY_CENTER } from '../../config/travel'
 
-const TILE_SIZE = 256
-const MAX_LATITUDE = 85.05112878
-
-function project(latitude, longitude, zoom) {
-  const scale = TILE_SIZE * 2 ** zoom
-  const lat = Math.max(-MAX_LATITUDE, Math.min(MAX_LATITUDE, latitude)) * Math.PI / 180
-  return {
-    x: (longitude + 180) / 360 * scale,
-    y: (1 - Math.log(Math.tan(lat) + 1 / Math.cos(lat)) / Math.PI) / 2 * scale,
-  }
-}
-
-function unproject(x, y, zoom) {
-  const scale = TILE_SIZE * 2 ** zoom
-  return {
-    latitude: Math.atan(Math.sinh(Math.PI * (1 - 2 * y / scale))) * 180 / Math.PI,
-    longitude: ((x / scale * 360 + 180) % 360 + 360) % 360 - 180,
-  }
+function validPosition(latitude, longitude) {
+  return latitude !== '' && longitude !== '' && latitude != null && longitude != null
+    && Number.isFinite(Number(latitude)) && Number.isFinite(Number(longitude))
+    && Math.abs(Number(latitude)) <= 90 && Math.abs(Number(longitude)) <= 180
 }
 
 export default function SelectableMap({ latitude, longitude, target, onSelect }) {
   const containerRef = useRef(null)
-  const gestureRef = useRef(null)
-  const [size, setSize] = useState({ width: 0, height: 0 })
-  const [zoom, setZoom] = useState(13)
-  const [center, setCenter] = useState(() => target || { latitude: 8.300095, longitude: 123.505903 })
+  const mapRef = useRef(null)
+  const pinRef = useRef(null)
+  const onSelectRef = useRef(onSelect)
+  const [tileError, setTileError] = useState(false)
+  const initialTarget = useRef(target)
+  onSelectRef.current = onSelect
 
   useEffect(() => {
-    const observer = new ResizeObserver(([entry]) => {
-      setSize({ width: entry.contentRect.width, height: entry.contentRect.height })
+    const initial = initialTarget.current || MUNICIPALITY_CENTER
+    const map = L.map(containerRef.current, { scrollWheelZoom: false }).setView([initial.latitude, initial.longitude], 13)
+    mapRef.current = map
+    const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    }).addTo(map)
+    tiles.on('tileerror', () => setTileError(true))
+    tiles.on('load', () => {
+      if (containerRef.current?.querySelector('.leaflet-tile-loaded')) setTileError(false)
     })
+    map.on('click', ({ latlng }) => onSelectRef.current?.({ latitude: latlng.lat, longitude: latlng.lng }))
+    const observer = new ResizeObserver(() => map.invalidateSize())
     observer.observe(containerRef.current)
-    return () => observer.disconnect()
+    return () => {
+      observer.disconnect()
+      map.remove()
+      mapRef.current = null
+      pinRef.current = null
+    }
   }, [])
 
   useEffect(() => {
-    if (target) setCenter(target)
+    if (validPosition(target?.latitude, target?.longitude)) {
+      mapRef.current.setView([Number(target.latitude), Number(target.longitude)], mapRef.current.getZoom())
+    }
   }, [target])
 
-  const centerPoint = project(center.latitude, center.longitude, zoom)
-  const selectedPoint = latitude !== '' && longitude !== '' ? project(Number(latitude), Number(longitude), zoom) : null
-  const tileCount = 2 ** zoom
-  const firstX = Math.floor((centerPoint.x - size.width / 2) / TILE_SIZE)
-  const lastX = Math.floor((centerPoint.x + size.width / 2) / TILE_SIZE)
-  const firstY = Math.max(0, Math.floor((centerPoint.y - size.height / 2) / TILE_SIZE))
-  const lastY = Math.min(tileCount - 1, Math.floor((centerPoint.y + size.height / 2) / TILE_SIZE))
-  const tiles = []
-  for (let x = firstX; x <= lastX; x += 1) {
-    for (let y = firstY; y <= lastY; y += 1) {
-      tiles.push({ x, y, left: x * TILE_SIZE - centerPoint.x + size.width / 2, top: y * TILE_SIZE - centerPoint.y + size.height / 2 })
-    }
-  }
+  useEffect(() => {
+    const map = mapRef.current
+    if (pinRef.current) map.removeLayer(pinRef.current)
+    pinRef.current = validPosition(latitude, longitude)
+      ? L.circleMarker([Number(latitude), Number(longitude)], { radius: 9, color: '#fff', weight: 3, fillColor: '#dc352b', fillOpacity: 1 }).addTo(map)
+      : null
+  }, [latitude, longitude])
 
-  function handlePointerDown(event) {
-    if (event.target.closest('button, a')) return
-    event.currentTarget.setPointerCapture(event.pointerId)
-    gestureRef.current = { x: event.clientX, y: event.clientY, center, moved: false }
-  }
-
-  function handlePointerMove(event) {
-    const gesture = gestureRef.current
-    if (!gesture) return
-    const deltaX = event.clientX - gesture.x
-    const deltaY = event.clientY - gesture.y
-    if (Math.abs(deltaX) + Math.abs(deltaY) > 5) gesture.moved = true
-    if (gesture.moved) {
-      const origin = project(gesture.center.latitude, gesture.center.longitude, zoom)
-      setCenter(unproject(origin.x - deltaX, origin.y - deltaY, zoom))
-    }
-  }
-
-  function handlePointerUp(event) {
-    const gesture = gestureRef.current
-    if (!gesture) return
-    gestureRef.current = null
-    if (gesture.moved) return
-    const bounds = event.currentTarget.getBoundingClientRect()
-    const point = project(center.latitude, center.longitude, zoom)
-    onSelect(unproject(point.x + event.clientX - bounds.left - bounds.width / 2, point.y + event.clientY - bounds.top - bounds.height / 2, zoom))
-  }
-
-  return <div ref={containerRef} className="selectable-map" onPointerDown={handlePointerDown} onPointerMove={handlePointerMove} onPointerUp={handlePointerUp} onPointerCancel={() => { gestureRef.current = null }} aria-label="Map. Click or tap to choose a location, drag to move the map.">
-    {tiles.map(({ x, y, left, top }) => <img key={`${zoom}-${x}-${y}`} className="selectable-map-tile" src={`https://tile.openstreetmap.org/${zoom}/${((x % tileCount) + tileCount) % tileCount}/${y}.png`} alt="" draggable="false" style={{ left, top }} />)}
-    {selectedPoint && <span className="selectable-map-pin" style={{ left: selectedPoint.x - centerPoint.x + size.width / 2, top: selectedPoint.y - centerPoint.y + size.height / 2 }} aria-label="Selected location" />}
-    <div className="selectable-map-zoom"><button type="button" aria-label="Zoom in" onClick={() => setZoom((value) => Math.min(18, value + 1))}>+</button><button type="button" aria-label="Zoom out" onClick={() => setZoom((value) => Math.max(2, value - 1))}>−</button></div>
-    <span className="selectable-map-hint">Click the map to place your pin</span>
-    <a className="selectable-map-attribution" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a>
+  return <div className="selectable-map-shell">
+    <div ref={containerRef} className="selectable-map" role="region" aria-label={onSelect ? 'Location map. Click to choose a pin. Use arrow keys to pan and plus or minus to zoom.' : 'Map of Sergio Osmeña Sr. Use arrow keys to pan and plus or minus to zoom.'} />
+    {onSelect && <span className="selectable-map-hint">Click the map to place your pin</span>}
+    {tileError && <div className="selectable-map-error" role="alert">Map tiles could not load. Check your connection. You can still enter coordinates manually.</div>}
   </div>
 }

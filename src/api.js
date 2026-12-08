@@ -4,6 +4,14 @@ export function apiEndpoint(path) {
   return `${API_BASE_URL}/${path.replace(/^\//, '')}`
 }
 
+export function destinationMapApiUrl({ latitude, longitude }) {
+  const values = [latitude, longitude]
+  if (values.some((value) => !['string', 'number'].includes(typeof value) || String(value).trim() === '' || !Number.isFinite(Number(value)))
+    || Math.abs(Number(latitude)) > 90 || Math.abs(Number(longitude)) > 180) return ''
+  const query = new URLSearchParams({ latitude: String(Number(latitude)), longitude: String(Number(longitude)) })
+  return apiEndpoint(`/admin/destinations/map/?${query}`)
+}
+
 export function resolveMediaUrl(url) {
   if (!url || !url.startsWith('/media/')) return url || ''
   return `${new URL(API_BASE_URL, window.location.origin).origin}${url}`

@@ -13,6 +13,7 @@ import LocationFields from './LocationFields'
 import DestinationPhotoEditor from './DestinationPhotoEditor'
 import ImageCropDialog from './ImageCropDialog'
 import { destinationCategoryName } from '../../lib/destinationCategories'
+import { destinationMapApiUrl } from '../../api'
 
 function FieldError({ field, errors }) {
   if (!errors[field]) return null
@@ -38,6 +39,7 @@ export default function DestinationEditor({ apiFetch, dashboard, draft, errors, 
   const activitySuggestions = suggestedDestinationActivities(draft.categories, draft.activities)
   const pendingImagePreview = useMemo(() => pendingImage ? URL.createObjectURL(pendingImage) : '', [pendingImage])
   const coverPreview = pendingImagePreview || draft.saved_image_url || draft.image_url
+  const fullMapUrl = destinationMapApiUrl(draft)
   const requiredChecks = [
     draft.name.trim().length >= 3,
     draft.categories.length > 0 && draft.categories.every((category) => DESTINATION_CATEGORIES.includes(category)),
@@ -117,7 +119,7 @@ export default function DestinationEditor({ apiFetch, dashboard, draft, errors, 
           <label>Latitude <b>*</b><input className={invalidClass('latitude')} aria-invalid={Boolean(errors.latitude)} type="number" min="-90" max="90" step="0.000001" value={draft.latitude} onChange={(event) => onChange('latitude', event.target.value)} placeholder="8.300095" /><FieldError field="latitude" errors={errors} /></label>
           <label>Longitude <b>*</b><input className={invalidClass('longitude')} aria-invalid={Boolean(errors.longitude)} type="number" min="-180" max="180" step="0.000001" value={draft.longitude} onChange={(event) => onChange('longitude', event.target.value)} placeholder="123.505903" /><FieldError field="longitude" errors={errors} /></label>
         </div>
-        <div className="form-suggestion"><Info size={14} /><span>Choose a pin on the map, then provide the complete visitor-facing address above.</span>{draft.latitude !== '' && draft.longitude !== '' && Number.isFinite(Number(draft.latitude)) && Number.isFinite(Number(draft.longitude)) && <a href={`https://www.google.com/maps?q=${draft.latitude},${draft.longitude}`} target="_blank" rel="noreferrer">Open full map <ArrowRight size={13} /></a>}</div>
+        <div className="form-suggestion"><Info size={14} /><span>Choose a pin on the map, then provide the complete visitor-facing address above.</span>{fullMapUrl && <a href={fullMapUrl} target="_blank" rel="noopener noreferrer">Open full map <ArrowRight size={13} /><span className="sr-only"> (opens in a new tab)</span></a>}</div>
       </DestinationSection>
 
       <DestinationSection sectionId="schedule" title="Schedule and availability" description="Operating days, opening hours, seasonal dates, duration, and fees" icon={<CalendarRange size={17} />} complete={sectionCompletion.schedule}>

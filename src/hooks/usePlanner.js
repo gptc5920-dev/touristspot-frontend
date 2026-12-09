@@ -3,6 +3,7 @@ import { readApiJson, resolveDestinationMedia, resolveItineraryMedia } from '../
 import { INITIAL_PLANNER_FORM } from '../config/travel'
 import { apiErrorMessage, requestErrorMessage } from '../lib/app'
 import { preferredDestinationErrors } from '../lib/destinationAvailability'
+import { requestItinerary } from '../lib/itineraryRequest'
 
 function sectionForErrors(errors) {
   if (errors.preferred_destinations || errors.excluded_destinations || errors.destinations) return 'places'
@@ -149,12 +150,7 @@ export default function usePlanner({
     onError('')
     setFieldErrors({})
     try {
-      const response = await apiFetch('/itineraries/generate/', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...preferences, ...coordinates }),
-      })
-      const body = await readApiJson(response)
+      const { response, body } = await requestItinerary(apiFetch, '/itineraries/generate/', preferences, coordinates)
       if (!response.ok) {
         setFieldErrors(body.errors || {})
         if (Object.keys(body.errors || {}).length) setOpenSection(sectionForErrors(body.errors))
@@ -212,12 +208,7 @@ export default function usePlanner({
   async function saveItinerary() {
     if (!itinerary) return
     try {
-      const response = await apiFetch('/itineraries/', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ preferences: { ...form, ...coordinates }, itinerary }),
-      })
-      const body = await readApiJson(response)
+      const { response, body } = await requestItinerary(apiFetch, '/itineraries/', form, coordinates, itinerary)
       if (!response.ok) {
         if (response.status === 401) {
           onRequireAuthentication('Sign in to save this itinerary to your account.')

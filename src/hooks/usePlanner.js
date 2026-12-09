@@ -152,7 +152,7 @@ export default function usePlanner({
       const response = await apiFetch('/itineraries/generate/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(preferences),
+        body: JSON.stringify({ ...preferences, ...coordinates }),
       })
       const body = await readApiJson(response)
       if (!response.ok) {
@@ -215,7 +215,7 @@ export default function usePlanner({
       const response = await apiFetch('/itineraries/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ preferences: form, itinerary }),
+        body: JSON.stringify({ preferences: { ...form, ...coordinates }, itinerary }),
       })
       const body = await readApiJson(response)
       if (!response.ok) {
@@ -258,6 +258,7 @@ export default function usePlanner({
 
   function applyProfilePreferences(profile) {
     setItinerary(null)
+    setCoordinates({ latitude: profile.latitude ?? '', longitude: profile.longitude ?? '' })
     setForm((current) => ({
       ...current,
       starting_location: profile.home_location || current.starting_location,

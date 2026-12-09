@@ -1,11 +1,12 @@
 import { destinationCategoryLabel } from '../../lib/destinationCategories'
 import {
   ArrowUp, BadgeCheck, CalendarDays, CarFront, ChevronDown, CircleAlert, Clock3,
-  Download, LocateFixed, MapPin, MapPinned, MessageCircle, Navigation, Plus,
+  Download, LocateFixed, MapPin, MapPinned, MessageCircle, Plus,
   Printer, RefreshCw, Route, Save, Sparkles, Star, Trash2, Users, Utensils,
   WandSparkles,
 } from '../../fontawesome-icons'
-import { GOOGLE_MAP_EMBED_URL, GOOGLE_MAP_URL, INTERESTS } from '../../config/travel'
+import { INTERESTS } from '../../config/travel'
+import TripRouteMap from '../common/TripRouteMap'
 import { formatEstimate, peso } from '../../lib/app'
 import { destinationUnavailableReason } from '../../lib/destinationAvailability'
 
@@ -164,11 +165,7 @@ export default function PlannerPage({
                   </div>
     
                   <aside className="map-and-budget">
-                    <div className="map-card">
-                      <div className="map-header"><div><span className="eyebrow"><MapPin size={14} /> Municipality map</span><strong>Sergio Osmeña Sr., Zamboanga del Norte</strong></div><a className="icon-button" title="Open in Google Maps" href={GOOGLE_MAP_URL}><Navigation size={17} /></a></div>
-                      <div className="google-map-surface"><iframe title="Google Map of Sergio Osmeña Sr., Zamboanga del Norte" src={GOOGLE_MAP_EMBED_URL} loading="lazy" referrerPolicy="no-referrer-when-downgrade" /></div>
-                      <p className="map-caption"><MapPin size={14} /> Centered on the official municipality location supplied for Sergio Osmeña Sr.</p>
-                    </div>
+                    <TripRouteMap startingLocation={form.starting_location} latitude={plannerCoordinates.latitude} longitude={plannerCoordinates.longitude} stops={itinerary.stops.filter((stop) => stop.type === 'destination')} interests={form.interests} transportation={form.transportation} initialRoundTrip focusedStop={focusedStop} onFocusStop={onFocusStop} onChooseStart={onOpenMap} />
                     <div className="budget-panel">
                       <div className="budget-heading"><div><span className="eyebrow"><Sparkles size={14} /> Cost estimate</span><strong>{peso.format(itinerary.budget.total)}</strong></div><span>For {form.travelers} travelers</span></div>
                       <div className="cost-line"><span>Entrance fees</span><strong>{formatEstimate(itinerary.budget.entrance_fees)}</strong></div>

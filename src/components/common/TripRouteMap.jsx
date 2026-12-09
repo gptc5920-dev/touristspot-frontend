@@ -113,12 +113,22 @@ export default function TripRouteMap({ startingLocation, latitude, longitude, st
     mapRef.current.fitBounds(bounds, { padding: [48, 48], maxZoom: 15, animate: false })
   }, [data])
 
-  const mapUrl = tripDirectionsUrl({ startingLocation, latitude, longitude, stops: data?.stops || stops, transportation, roundTrip })
+  const mapUrl = tripDirectionsUrl({ startingLocation, latitude, longitude, stops, transportation, roundTrip })
   const interestLabels = interests.map((interest) => INTERESTS.find(([value]) => value === interest)?.[1] || interest)
   return <section className="trip-route-map" aria-label="Road route from your starting location">
     <header className="trip-route-heading"><div><span className="eyebrow"><Route size={14} /> Your road route</span><h3>From your starting point to your stops</h3><p><MapPin size={14} /><span>{startingLocation || 'Choose a starting location'}</span></p></div>{mapUrl && <a href={mapUrl} target="_blank" rel="noopener noreferrer"><Navigation size={16} /> Open in Google Maps</a>}</header>
     <div className="trip-route-controls"><div className="trip-route-interests">{interestLabels.map((interest) => <span key={interest}>{interest}</span>)}</div><label><input type="checkbox" checked={roundTrip} onChange={(event) => setRoundTrip(event.target.checked)} /> Include return to start</label></div>
-    <div className="trip-route-surface"><div ref={containerRef} className="trip-route-canvas" role="region" aria-label="Interactive road directions map" />{loading && <div className="trip-route-status" role="status"><RefreshCw size={18} className="spin" /> Finding road directions...</div>}{!ready && <div className="trip-route-status"><span>Set a starting location and choose destinations to see your route.</span>{onChooseStart && <button type="button" onClick={onChooseStart}>Choose starting location</button>}</div>}{error && <div className="trip-route-status route-error" role="alert"><span>{error}</span><button type="button" onClick={() => setRetry((value) => value + 1)}>Retry directions</button></div>}{tileError && <p className="trip-route-tile-error">Map imagery could not load. Try the Streets layer.</p>}</div>
+    <div className="trip-route-surface">
+      <div ref={containerRef} className="trip-route-canvas" role="region" aria-label="Interactive road directions map" />
+      {loading && <div className="trip-route-status" role="status"><RefreshCw size={18} className="spin" /> Finding road directions...</div>}
+      {!ready && <div className="trip-route-status"><span>Set a starting location and choose destinations to see your route.</span>{onChooseStart && <button type="button" onClick={onChooseStart}>Choose starting location</button>}</div>}
+      {error && <div className="trip-route-status route-error" role="alert">
+        <span>{error}</span>
+        {mapUrl && <a href={mapUrl} target="_blank" rel="noopener noreferrer"><Navigation size={16} /> Get directions in Google Maps</a>}
+        <button type="button" onClick={() => setRetry((value) => value + 1)}>Retry directions</button>
+      </div>}
+      {tileError && <p className="trip-route-tile-error">Map imagery could not load. Try the Streets layer.</p>}
+    </div>
     {data && <><div className="trip-route-options" aria-label="Available road routes">{data.routes.map((route, index) => <button key={index} type="button" className={activeRoute === index ? 'selected' : ''} aria-pressed={activeRoute === index} onClick={() => setActiveRoute(index)}><strong>{index === 0 ? 'Suggested route' : `Alternative ${index}`}</strong><span>{routeDuration(route.duration_seconds)} · {routeDistance(route.distance_meters)}</span></button>)}</div><ol className="trip-route-stops"><li><b>A</b><span>{data.origin.label}</span></li>{data.stops.map((stop, index) => <li key={stop.id}><b>{index + 1}</b><span>{stop.name}</span></li>)}{roundTrip && <li><b>A</b><span>Return to starting point</span></li>}</ol><p className="trip-route-note">{data.mode === 'walking' ? 'Walking' : 'Driving'} estimates cover road travel only. Stop durations and live traffic are excluded.{transportation === 'public' ? ' Public transit schedules are not included.' : transportation === 'motorcycle' ? ' Motorcycle restrictions may differ from this driving route.' : ''} {data.access_notice}</p></>}
     <p className="trip-route-attribution">Routing: OSRM / OpenStreetMap · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noreferrer">Improve the map</a></p>
   </section>

@@ -17,7 +17,14 @@ export function coordinatePair(coordinates) {
 
 export function tripDirectionsUrl({ startingLocation, latitude, longitude, stops, transportation, roundTrip }) {
   const origin = coordinatePair([latitude, longitude]) ? `${latitude},${longitude}` : startingLocation?.trim()
-  const places = stops.map((stop) => coordinatePair(stop.coordinates) ? stop.coordinates.join(',') : stop.name || stop.title).filter(Boolean)
+  // Let Google resolve destination listings instead of reusing potentially
+  // incorrect saved pins. Itinerary stops retain their full address.
+  const places = stops.map((stop) => {
+    const place = [stop.name || stop.title, stop.address]
+      .filter((part) => typeof part === 'string' && part.trim())
+      .map((part) => part.trim()).join(', ')
+    return place || (coordinatePair(stop.coordinates) ? stop.coordinates.join(',') : '')
+  }).filter(Boolean)
   if (!origin || !places.length) return ''
   const destination = roundTrip ? origin : places.pop()
   const params = new URLSearchParams({ api: '1', origin, destination,

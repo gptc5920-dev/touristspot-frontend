@@ -17,6 +17,7 @@
 .trip-route-canvas .leaflet-control-layers label > span { display: flex; align-items: center; gap: 6px; }
 .trip-route-status { position: absolute; z-index: 1; top: 50%; left: 50%; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; width: min(420px, calc(100% - 40px)); padding: 18px; transform: translate(-50%, -50%); border: 1px solid #d5e2dd; border-radius: 12px; background: #fffffff5; box-shadow: 0 8px 28px #001c3050; color: #254740; font-size: 14px; text-align: center; }
 .trip-route-status button { min-height: 36px; padding: 6px 12px; border: 1px solid #c6dbd6; border-radius: 7px; background: #f1f8f5; font-weight: 700; }
+.trip-route-status > a { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 40px; padding: 8px 12px; border-radius: 7px; background: #086c61; color: #fff; font-weight: 700; text-decoration: none; }
 .trip-route-tile-error { position: absolute; z-index: 1; bottom: 30px; left: 12px; max-width: calc(100% - 24px); padding: 8px 12px; border-radius: 7px; background: #fff4da; color: #76500b; font-size: 12px; }
 .road-route-origin, .road-route-stop { display: grid; place-items: center; border: 3px solid #fff; border-radius: 50%; background: #e4473b; box-shadow: 0 2px 8px #0008; color: #fff; font-size: 12px; font-weight: 850; }
 .road-route-stop { background: #fff; border-color: #4631ef; color: #3321b3; }

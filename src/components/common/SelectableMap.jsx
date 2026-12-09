@@ -19,7 +19,7 @@ export default function SelectableMap({ latitude, longitude, target, onSelect })
   onSelectRef.current = onSelect
 
   useEffect(() => {
-    const initial = initialTarget.current || MUNICIPALITY_CENTER
+    const initial = validPosition(initialTarget.current?.latitude, initialTarget.current?.longitude) ? initialTarget.current : MUNICIPALITY_CENTER
     const map = L.map(containerRef.current, { scrollWheelZoom: false }).setView([initial.latitude, initial.longitude], 13)
     mapRef.current = map
     const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {

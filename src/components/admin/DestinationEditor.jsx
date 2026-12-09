@@ -5,7 +5,7 @@ import {
 } from '../../fontawesome-icons'
 import {
   ACCESSIBILITY_SUGGESTIONS, suggestedDestinationActivities, COMPANION_SUGGESTIONS,
-  DESTINATION_CATEGORIES, INTERESTS, OPERATING_DAYS, SAFETY_SUGGESTIONS,
+  DEFAULT_DESTINATION_LOCATION, DESTINATION_CATEGORIES, INTERESTS, OPERATING_DAYS, SAFETY_SUGGESTIONS,
   TRANSPORT_SUGGESTIONS,
 } from '../../config/travel'
 import LocationMapModal from '../common/LocationMapModal'
@@ -169,7 +169,7 @@ export default function DestinationEditor({ apiFetch, dashboard, draft, errors, 
       <div className="editor-footer destination-editor-footer"><p><CircleAlert size={15} /> Review opening hours, fees, and advisories regularly.</p><div className="destination-editor-actions">{selectedId && <button type="button" className="admin-danger-button" onClick={onDelete} disabled={saving || removingImage}><Trash2 size={16} /> Delete</button>}<button type="submit" className="admin-primary-button" disabled={saving}>{saving ? <RefreshCw className="spin" size={17} /> : <Save size={17} />}{saving ? ' Saving destination...' : selectedId ? ' Save changes' : ' Add destination'}</button></div></div>
     </form>
     {cropSource && <ImageCropDialog source={cropSource} onClose={() => setCropSource(null)} onApply={(file) => { onChooseImage(file); setCropSource(null) }} />}
-    {showMapModal && <LocationMapModal draft={draft} onClose={() => setShowMapModal(false)} onApply={({ address, latitude, longitude }) => { if (address) onChange('address', address); onChange('latitude', latitude); onChange('longitude', longitude); setShowMapModal(false) }} />}
+    {showMapModal && <LocationMapModal draft={draft} defaultLocation={DEFAULT_DESTINATION_LOCATION} onClose={() => setShowMapModal(false)} onApply={({ address, latitude, longitude }) => { if (address) onChange('address', address); onChange('latitude', latitude); onChange('longitude', longitude); setShowMapModal(false) }} />}
     <div className="interest-summary"><span>Popular interest signals</span>{dashboard?.popular_interests?.map(([interest, count]) => <strong key={interest}>{interest} <small>{count}</small></strong>)}</div>
   </section>
 }
